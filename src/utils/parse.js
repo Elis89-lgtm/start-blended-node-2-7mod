@@ -43,6 +43,13 @@ export const parseSortParams = (obj) => {
 };
 export const parseProductCategory = (value) => {
   const allowed = ['books', 'electronics', 'clothing', 'other'];
+
+  if (Array.isArray(value)) {
+    const categories = value.filter((category) => allowed.includes(category));
+
+    return categories.length > 0 ? categories : undefined;
+  }
+
   return allowed.includes(value) ? value : undefined;
 };
 const parsePrice = (value) => {

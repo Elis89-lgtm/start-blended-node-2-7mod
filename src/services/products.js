@@ -18,11 +18,11 @@ export const getAllProducts = async ({
     productFiltersConditions.where('name').regex(new RegExp(filters.name, 'i'));
   }
   if (filters.category) {
-    productFiltersConditions
-      .where('category')
-      .in(
-        Array.isArray(filters.category) ? filters.category : [filters.category],
-      );
+    if (Array.isArray(filters.category)) {
+      productFiltersConditions.where('category').in(filters.category);
+    } else {
+      productFiltersConditions.where('category').equals(filters.category);
+    }
   }
   if (filters.description) {
     productFiltersConditions
