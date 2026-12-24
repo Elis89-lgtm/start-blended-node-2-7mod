@@ -13,7 +13,6 @@ dotenv.config();
 export const setupServer = () => {
   const app = express();
 
-  app.use(express.json());
   app.use(cors(), pino(), requestIdMiddleware);
   app.use(
     express.json({
@@ -22,7 +21,7 @@ export const setupServer = () => {
     }),
   );
   app.use('/products', productsRouter);
-  app.use('*', notFoundHandler);
+  app.use(notFoundHandler);
 
   app.use(errorHandlerMiddlewares);
   const PORT = Number(env('PORT', '3000'));
