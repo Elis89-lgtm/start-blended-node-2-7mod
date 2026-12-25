@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import { env } from './utils/env.js';
 import { errorHandlerMiddlewares } from './middlewares/errorHandler.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.js';
-import productsRouter from './routers/products.routes.js';
+
 import { requestIdMiddleware } from './middlewares/request-id-middleware.js';
 import router from './routers/index.js';
 
