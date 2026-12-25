@@ -7,6 +7,7 @@ import { errorHandlerMiddlewares } from './middlewares/errorHandler.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.js';
 import productsRouter from './routers/products.routes.js';
 import { requestIdMiddleware } from './middlewares/request-id-middleware.js';
+import router from './routers/index.js';
 
 dotenv.config();
 
@@ -20,7 +21,8 @@ export const setupServer = () => {
       limit: '100kb',
     }),
   );
-  app.use('/products', productsRouter);
+  app.use(router);
+
   app.use(notFoundHandler);
 
   app.use(errorHandlerMiddlewares);
