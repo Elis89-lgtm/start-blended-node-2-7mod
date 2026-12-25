@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
 const productSchema = new mongoose.Schema(
   {
@@ -19,6 +19,11 @@ const productSchema = new mongoose.Schema(
       enum: ['books', 'electronics', 'clothing', 'other'],
       required: true,
       default: 'other',
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
     },
   },
   {

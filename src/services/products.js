@@ -7,15 +7,18 @@ export const getAllProducts = async ({
   perPage,
   sortOrder,
   sortBy,
+  userId,
   filters = {},
 }) => {
   console.log('FILTERS:', filters);
   const offset = (page - 1) * perPage;
-  const productFiltersConditions = Product.find();
+  const productFiltersConditions = Product.find({ userId });
   const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   if (filters.name) {
-    productFiltersConditions.where('name').regex(new RegExp(filters.name, 'i'));
+    productFiltersConditions
+      .where('name')
+      .regex(new RegExp(escapeRegex(filters.name), 'i'));
   }
   if (filters.category) {
     if (Array.isArray(filters.category)) {
@@ -54,8 +57,8 @@ export const getAllProducts = async ({
     ...paginationData,
   };
 };
-export const getProductById = async (productId) => {
-  const product = await Product.findById(productId);
+export const getProductById = async (productId, userId) => {
+  const product = await Product.findOne({ _id: productId, userId });
   if (!product) {
     throw createHttpError(404, 'Product not found');
   }
@@ -65,30 +68,50 @@ export const createProduct = async (payload) => {
   const newProduct = await Product.create(payload);
   return newProduct;
 };
-export const updateProduct = async (productId, payload) => {
-  const product = await Product.findOneAndUpdate({ _id: productId }, payload, {
-    new: true,
-    runValidators: true,
-  });
+export const updateProduct = async (
+  productId,
+  payload,
+  { userId, upsert = false } = {},
+) => {
+  const product = await Product.findOneAndUpdate(
+    { _id: productId, userId },
+    { $set: payload },
+    {
+      new: true,
+      upsert,
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    },
+  );
   if (!product) {
     throw createHttpError(404, 'Product not found');
   }
-  return product;
+  const isNew =
+    upsert && product.createdAt?.getTime() === product.updatedAt?.getTime();
+
+  return { product, isNew };
 };
-export const upsertProduct = async (productId, payload) => {
-  const product = await Product.findById(productId);
+export const upsertProduct = async (productId, payload, userId) => {
+  const product = await Product.findOne({ _id: productId, userId });
   if (product) {
     product.set(payload);
     return { isNew: false, product: await product.save() };
   }
-  return {
-    isNew: true,
-    product: await Product.create({ ...payload, _id: productId }),
-  };
+  try {
+    return {
+      isNew: true,
+      product: await Product.create({ ...payload, _id: productId, userId }),
+    };
+  } catch (error) {
+    if (error.code === 11000) {
+      throw createHttpError(409, 'Product ID already exists');
+    }
+    throw error;
+  }
 };
 
-export const deleteProductById = async (productId) => {
-  const product = await Product.findByIdAndDelete(productId);
+export const deleteProductById = async (productId, userId) => {
+  const product = await Product.findOneAndDelete({ _id: productId, userId });
   if (!product) {
     throw createHttpError(404, 'Product not found');
   }
