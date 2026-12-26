@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import { env } from './utils/env.js';
 import { errorHandlerMiddlewares } from './middlewares/errorHandler.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.js';
-
+import cookieParser from 'cookie-parser';
 import { requestIdMiddleware } from './middlewares/request-id-middleware.js';
 import router from './routers/index.js';
 
@@ -21,6 +21,7 @@ export const setupServer = () => {
       limit: '100kb',
     }),
   );
+  app.use(cookieParser());
   app.use(router);
 
   app.use(notFoundHandler);
