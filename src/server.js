@@ -14,7 +14,20 @@ dotenv.config();
 export const setupServer = () => {
   const app = express();
 
-  app.use(cors(), pino(), requestIdMiddleware);
+  app.use(
+    cors(),
+    pino({
+      redact: {
+        paths: [
+          'req.headers.authorization',
+          'req.headers.cookie',
+          'res.headers["set-cookie"]',
+        ],
+        censor: '[REDACTED]',
+      },
+    }),
+    requestIdMiddleware,
+  );
   app.use(
     express.json({
       type: ['application/json', 'application/vnd.api+json'],
